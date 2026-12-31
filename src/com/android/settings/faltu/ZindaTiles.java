@@ -579,7 +579,9 @@ final class ZindaTiles {
         @Override
         protected void drawContent(Canvas canvas) {
             boolean rtl = isRtl();
-            icon(canvas, mIcon, mTint, rtl ? w() - 104 : 44, (h() - 60) / 2, 60);
+            // The icons without a tint are colored circles, which need more space.
+            float size = mTint == 0 ? 90 : 60;
+            icon(canvas, mIcon, mTint, (rtl ? w() - 74 : 74) - size / 2, (h() - size) / 2, size);
             float left = rtl ? 44 : 138;
             float right = rtl ? w() - 138 : w() - 44;
             if (mSummary.length() == 0) {

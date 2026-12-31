@@ -63,8 +63,6 @@ public class PlaygroundActivity extends FaltuActivity {
                     getString(R.string.faltu_app_lock_summary));
             addTile(lock, v -> openAppLock(), 552, y + 332, 488, 308);
         }
-        mGrid.add(new PlaygroundTiles.Note(this, mPalette, getString(R.string.faltu_more_soon)),
-                40, y + 680, 1000, 80);
     }
 
     private void openAppLock() {

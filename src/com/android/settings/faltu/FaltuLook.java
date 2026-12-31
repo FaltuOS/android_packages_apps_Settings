@@ -26,6 +26,7 @@ public final class FaltuLook {
 
     private static final String FILE = "faltu";
     private static final String KEY_LOOK = "settings_look";
+    private static final String KEY_COLORS = "settings_colors";
     private static final String KEY_OPENING = "settings_look_opening";
     private static final int MAX_FAILED_OPENINGS = 2;
 
@@ -43,6 +44,20 @@ public final class FaltuLook {
 
     public static void set(Context context, int look) {
         prefs(context).edit().putInt(KEY_LOOK, look).putInt(KEY_OPENING, 0).apply();
+    }
+
+    /** Whether all pages have the colors of the home page, instead of those of the wallpaper. */
+    static boolean hasColors(Context context) {
+        return prefs(context).getBoolean(KEY_COLORS, true);
+    }
+
+    static void setColors(Context context, boolean colors) {
+        prefs(context).edit().putBoolean(KEY_COLORS, colors).apply();
+    }
+
+    /** Changes whenever a page has to be opened again to look right. */
+    static int getStyle(Context context) {
+        return get(context) * 2 + (hasColors(context) ? 1 : 0);
     }
 
     /** Returns false, and switches to the classic list, if the look didn't survive before. */

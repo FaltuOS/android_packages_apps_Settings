@@ -189,8 +189,20 @@ abstract class FaltuTile extends View {
         if (icon == null) return;
         if (tint != 0) icon.setTint(tint);
         icon.setLayoutDirection(getLayoutDirection());
-        icon.setBounds(Math.round(x), Math.round(y), Math.round(x + size), Math.round(y + size));
+        int width = icon.getIntrinsicWidth();
+        int height = icon.getIntrinsicHeight();
+        if (width <= 0 || height <= 0) {
+            width = Math.round(size);
+            height = width;
+        }
+        // Some icons have parts with a fixed size, so they can only be drawn in their own size.
+        float scale = size / Math.max(width, height);
+        canvas.save();
+        canvas.translate(x + (size - width * scale) / 2, y + (size - height * scale) / 2);
+        canvas.scale(scale, scale);
+        icon.setBounds(0, 0, width, height);
         icon.draw(canvas);
+        canvas.restore();
     }
 
     protected Drawable drawable(int id) {

@@ -36,6 +36,16 @@ public class LookActivity extends FaltuActivity {
                 update();
             }, 40 + i % 2 * 512, TOP + 10 + i / 2 * 940, 488, 900);
         }
+        PlaygroundTiles.Toggle colors = new PlaygroundTiles.Toggle(this, mPalette);
+        colors.setLabel(getString(R.string.faltu_colors_title),
+                getString(R.string.faltu_colors_summary));
+        colors.setSelected(FaltuLook.hasColors(this));
+        addTile(colors, v -> {
+            boolean enabled = !FaltuLook.hasColors(this);
+            FaltuLook.setColors(this, enabled);
+            colors.setSelected(enabled);
+            colors.invalidate();
+        }, 40, TOP + 10 + (LOOKS.length + 1) / 2 * 940, 1000, 190);
         update();
     }
 

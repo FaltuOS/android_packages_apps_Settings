@@ -19,6 +19,7 @@ package com.android.settings.faltu;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -235,5 +236,7 @@ final class FaltuRows extends RecyclerView.AdapterDataObserver {
         int top = Math.max(0, insets.getInsets(WindowInsets.Type.statusBars()
                 | WindowInsets.Type.displayCutout()).top - location[1]);
         if (view.getPaddingTop() != top) view.setPadding(0, top, 0, 0);
+        // The padding alone doesn't keep the tiles from scrolling behind the clock.
+        view.setClipBounds(new Rect(0, top, view.getWidth(), view.getHeight()));
     }
 }

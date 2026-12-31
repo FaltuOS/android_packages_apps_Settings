@@ -36,6 +36,7 @@ import com.android.settings.api.SettingsApiContext;
 import com.android.settings.biometrics.fingerprint2.BiometricsEnvironment;
 import com.android.settings.core.instrumentation.ElapsedTimeUtils;
 import com.android.settings.development.DeveloperOptionsActivityLifecycle;
+import com.android.settings.faltu.FaltuColors;
 import com.android.settings.flags.Flags;
 import com.android.settings.fuelgauge.BatterySettingsStorage;
 import com.android.settings.homepage.SettingsHomepageActivity;
@@ -140,6 +141,7 @@ public class SettingsApplication extends Application {
         }
 
         registerActivityLifecycleCallbacks(new DeveloperOptionsActivityLifecycle());
+        registerActivityLifecycleCallbacks(new FaltuColors());
 
         MSDLPlayerWrapper.INSTANCE.createPlayer(this);
     }

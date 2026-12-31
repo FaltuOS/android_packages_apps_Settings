@@ -100,6 +100,17 @@ public final class FaltuHome implements DefaultLifecycleObserver {
             Map.entry("top_level_emergency", R.drawable.ic_settings_emergency_filled),
             Map.entry("top_level_accessibility", R.drawable.ic_settings_accessibility_filled),
             Map.entry("top_level_support", R.drawable.ic_help_filled));
+    /** The same for the ones that have a tile. */
+    private static final Map<String, Integer> TILE_ICONS = Map.of(
+            NETWORK, R.drawable.ic_settings_wireless_filled,
+            BATTERY, R.drawable.ic_settings_battery_filled,
+            SOUND, R.drawable.ic_volume_up_filled,
+            DISPLAY, R.drawable.ic_settings_display_filled,
+            WALLPAPER, R.drawable.ic_settings_wallpaper_filled,
+            PLAYGROUND, R.drawable.ic_faltu_playground,
+            STORAGE, R.drawable.ic_storage_filled,
+            APPS, R.drawable.ic_apps_filled,
+            ALERTS, R.drawable.ic_notifications_filled);
 
     private static final int ROWS_TOP = 1882;
 
@@ -158,16 +169,24 @@ public final class FaltuHome implements DefaultLifecycleObserver {
                 }
             };
 
+    /** Returns the icon without its colored shape, or null for the icons of other apps. */
+    static Integer plainIcon(String key) {
+        if (key == null) return null;
+        Integer icon = ICONS.get(key);
+        return icon != null ? icon : TILE_ICONS.get(key);
+    }
+
     /** Shows the look on the home page. The classic list is left alone if anything goes wrong. */
     public static void attach(@NonNull PreferenceFragmentCompat fragment) {
         Activity activity = fragment.requireActivity();
         RecyclerView list = fragment.getListView();
         int look = FaltuLook.get(activity);
-        fragment.getViewLifecycleOwner().getLifecycle().addObserver(
-                new LookWatcher(activity, look));
+        fragment.getViewLifecycleOwner().getLifecycle().addObserver(new LookWatcher(activity));
         ViewGroup content = activity.findViewById(R.id.main_content);
-        if (look == FaltuLook.CLASSIC || content == null) return;
-        if (!FaltuLook.beginOpening(activity)) return;
+        if (look == FaltuLook.CLASSIC || content == null || !FaltuLook.beginOpening(activity)) {
+            if (FaltuLook.hasColors(activity)) ClassicIcons.apply(fragment.getPreferenceScreen());
+            return;
+        }
         FaltuHome home = null;
         try {
             home = new FaltuHome(fragment, activity, list, look);
@@ -187,16 +206,16 @@ public final class FaltuHome implements DefaultLifecycleObserver {
     /** Opens the page again after another look was chosen. */
     static final class LookWatcher implements DefaultLifecycleObserver {
         private final Activity mActivity;
-        private final int mLook;
+        private final int mStyle;
 
-        LookWatcher(Activity activity, int look) {
+        LookWatcher(Activity activity) {
             mActivity = activity;
-            mLook = look;
+            mStyle = FaltuLook.getStyle(activity);
         }
 
         @Override
         public void onResume(@NonNull LifecycleOwner owner) {
-            if (FaltuLook.get(mActivity) != mLook) mActivity.recreate();
+            if (FaltuLook.getStyle(mActivity) != mStyle) mActivity.recreate();
         }
     }
 
@@ -297,7 +316,10 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         label(APPS, R.string.faltu_tile_apps, null);
         label(ALERTS, R.string.faltu_tile_alerts, null);
         Preference battery = mFragment.findPreference(BATTERY);
-        label(BATTERY, R.string.faltu_tile_battery, battery == null ? null : battery.getSummary());
+        CharSequence state = battery == null ? null : battery.getSummary();
+        // The number is on the tile already.
+        if (state != null && state.toString().matches("[\\s\\d\\p{Cf}%\u066a]*")) state = null;
+        label(BATTERY, R.string.faltu_tile_battery, state);
         for (Map.Entry<String, FaltuTile> entry : mTiles.entrySet()) {
             Preference preference = mFragment.findPreference(entry.getKey());
             boolean usable = preference != null && preference.isVisible()

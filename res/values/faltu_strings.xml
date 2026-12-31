@@ -20,7 +20,6 @@
     <string name="faltu_playground_title">Playground</string>
     <string name="faltu_playground_summary">Everything that only FALTU OS has</string>
     <string name="faltu_playground_tile_summary">FALTU specials</string>
-    <string name="faltu_more_soon">New FALTU features will show up here</string>
     <string name="faltu_back">Back</string>
     <string name="faltu_search">Search settings</string>
     <string name="faltu_tile_battery">Battery</string>
@@ -55,4 +54,6 @@
     <string name="faltu_fingerprint_days_left">{count, plural, =1 {About 1 day left} other {About # days left}}</string>
     <string name="faltu_about_tap">tap 7 times</string>
     <string name="faltu_copied">%1$s copied</string>
+    <string name="faltu_colors_title">FALTU colors on every page</string>
+    <string name="faltu_colors_summary">Turn off to use the wallpaper colors</string>
 </resources>

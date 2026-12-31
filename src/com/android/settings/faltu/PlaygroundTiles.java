@@ -46,20 +46,6 @@ final class PlaygroundTiles {
         }
     }
 
-    static final class Note extends FaltuTile {
-        Note(Context context, FaltuPalette palette, CharSequence note) {
-            super(context, 0, palette.textDim, palette.textDim);
-            setFocusable(false);
-            mRadius = 0;
-            setLabel(note, "");
-        }
-
-        @Override
-        protected void drawContent(Canvas canvas) {
-            text(canvas, mTitle, FaltuFonts.regular(), 34, mColor, 0, w(), h() / 2 + 12, 0);
-        }
-    }
-
     static final class Spoofing extends FaltuTile {
         private final Drawable mIcon;
 
@@ -194,6 +180,40 @@ final class PlaygroundTiles {
         }
 
         protected abstract void drawPicture(Canvas canvas, float width, float height);
+    }
+
+    /** A switch with a name and an explanation. */
+    static final class Toggle extends FaltuTile {
+        private final FaltuPalette mPalette;
+
+        Toggle(Context context, FaltuPalette palette) {
+            super(context, palette.card, palette.text, palette.textDim);
+            mPalette = palette;
+        }
+
+        @Override
+        public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+            super.onInitializeAccessibilityNodeInfo(info);
+            info.setClassName("android.widget.Switch");
+            info.setCheckable(true);
+            info.setChecked(isSelected());
+        }
+
+        @Override
+        protected void drawContent(Canvas canvas) {
+            boolean rtl = isRtl();
+            float left = rtl ? 44 : w() - 184;
+            fill(isSelected() ? FaltuPalette.ORANGE : mPalette.track);
+            mRect.set(left, h() / 2 - 40, left + 140, h() / 2 + 40);
+            canvas.drawRoundRect(mRect, 40, 40, mPaint);
+            fill(isSelected() ? FaltuPalette.ON_ORANGE : mPalette.textDim);
+            canvas.drawCircle(isSelected() == rtl ? left + 40 : left + 100, h() / 2, 28, mPaint);
+            float start = rtl ? 230 : 44;
+            float end = rtl ? w() - 44 : w() - 230;
+            text(canvas, mTitle, FaltuFonts.bold(), 44, mColor, start, end, h() / 2 - 8, -1);
+            text(canvas, mSummary, FaltuFonts.regular(), 33, mColorDim, start, end, h() / 2 + 44,
+                    -1);
+        }
     }
 
     static final class LookChoice extends Choice {

@@ -95,7 +95,7 @@ public final class FaltuAbout implements DefaultLifecycleObserver {
         RecyclerView list = fragment.getListView();
         int look = FaltuLook.get(activity);
         fragment.getViewLifecycleOwner().getLifecycle().addObserver(
-                new FaltuHome.LookWatcher(activity, look));
+                new FaltuHome.LookWatcher(activity));
         if (look == FaltuLook.CLASSIC || !(list.getParent() instanceof ViewGroup)
                 || !FaltuLook.beginOpening(activity)) {
             addCard(fragment);
