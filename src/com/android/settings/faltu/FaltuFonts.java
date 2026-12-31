@@ -29,6 +29,7 @@ final class FaltuFonts {
     private static Typeface sRegular;
     private static Typeface sBold;
     private static Typeface sDisplay;
+    private static Typeface sMono;
 
     private FaltuFonts() {}
 
@@ -49,14 +50,22 @@ final class FaltuFonts {
 
     /** The wide typeface of the name and the big numbers. Only has Latin characters. */
     static Typeface display(Context context) {
-        if (sDisplay == null) {
-            try {
-                sDisplay = context.getResources().getFont(R.font.faltu_display);
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Can't load the display font", e);
-                sDisplay = bold();
-            }
-        }
+        if (sDisplay == null) sDisplay = load(context, R.font.faltu_display);
         return sDisplay;
+    }
+
+    /** The typeface of the bill. Only has Latin characters. */
+    static Typeface mono(Context context) {
+        if (sMono == null) sMono = load(context, R.font.faltu_mono);
+        return sMono;
+    }
+
+    private static Typeface load(Context context, int font) {
+        try {
+            return context.getResources().getFont(font);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Can't load a font", e);
+            return bold();
+        }
     }
 }

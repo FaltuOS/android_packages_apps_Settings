@@ -38,18 +38,31 @@ final class FaltuPalette {
     final int text;
     final int textDim;
     final int track;
+    final int icon;
+    private final boolean mNight;
 
+    /** The day is orange with a bit of purple, the night is the other way around. */
     private FaltuPalette(boolean night) {
-        page = night ? 0xFF0E0920 : 0xFFEFE8FF;
-        card = night ? 0xFF1D1436 : 0xFFFFFFFF;
-        text = night ? 0xFFF1ECFF : 0xFF1C1233;
-        textDim = night ? 0xFFB7A5EE : 0xFF65568F;
-        track = night ? 0xFF382A63 : 0xFFDDD2F7;
+        mNight = night;
+        page = pick(0xFFFFE3C4, 0xFF0E0920);
+        card = pick(0xFFFFF8EC, 0xFF1D1436);
+        text = pick(ON_ORANGE, 0xFFF1ECFF);
+        textDim = pick(0xFF85563A, 0xFFB7A5EE);
+        track = pick(0xFFFFD0A6, 0xFF382A63);
+        icon = pick(PURPLE, ORANGE);
     }
 
     static FaltuPalette of(Context context) {
         int mode = context.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK;
         return new FaltuPalette(mode == Configuration.UI_MODE_NIGHT_YES);
+    }
+
+    boolean isNight() {
+        return mNight;
+    }
+
+    int pick(int day, int night) {
+        return mNight ? night : day;
     }
 }

@@ -81,9 +81,15 @@ final class ZindaTiles {
         private final Path mWave = new Path();
         private int mLevel = -1;
         private boolean mCharging;
+        private final int mWaveBack;
+        private final int mWaveFront;
 
-        Battery(Context context) {
-            super(context, 0xFF2B1566, FaltuPalette.WHITE, FaltuPalette.LILAC);
+        Battery(Context context, FaltuPalette palette) {
+            super(context, palette.pick(0xFFFFB98A, 0xFF2B1566),
+                    palette.pick(FaltuPalette.ON_ORANGE, FaltuPalette.WHITE),
+                    palette.pick(FaltuPalette.ON_ORANGE_DIM, FaltuPalette.LILAC));
+            mWaveBack = palette.pick(0xFFFF9A5C, 0xFF7A45F5);
+            mWaveFront = palette.pick(FaltuPalette.ORANGE, FaltuPalette.PURPLE);
         }
 
         void setBattery(int level, boolean charging) {
@@ -109,8 +115,8 @@ final class ZindaTiles {
         protected void drawContent(Canvas canvas) {
             if (mLevel >= 0) {
                 float top = 60 + (h() - 60) * (100 - mLevel) / 100f;
-                wave(canvas, top, 20, 0, 0xFF7A45F5);
-                wave(canvas, top + 24, 24, 1.9f, FaltuPalette.PURPLE);
+                wave(canvas, top, 20, 0, mWaveBack);
+                wave(canvas, top + 24, 24, 1.9f, mWaveFront);
                 String number = NumberFormat.getIntegerInstance().format(mLevel);
                 text(canvas, number, FaltuFonts.display(getContext()), mLevel == 100 ? 158 : 230,
                         mColor, 36, w() - 30, 410, -1);
@@ -135,21 +141,28 @@ final class ZindaTiles {
 
     /** Radio waves around an antenna. */
     static final class Network extends FaltuTile {
-        Network(Context context) {
-            super(context, FaltuPalette.ORANGE, FaltuPalette.ON_ORANGE, FaltuPalette.ON_ORANGE_DIM);
+        private final int mWave;
+        private final int mFarWave;
+
+        Network(Context context, FaltuPalette palette) {
+            super(context, palette.pick(FaltuPalette.PURPLE, FaltuPalette.ORANGE),
+                    palette.pick(FaltuPalette.WHITE, FaltuPalette.ON_ORANGE),
+                    palette.pick(FaltuPalette.ON_PURPLE_DIM, FaltuPalette.ON_ORANGE_DIM));
+            mWave = palette.pick(FaltuPalette.LILAC, FaltuPalette.ON_ORANGE);
+            mFarWave = palette.pick(0xFF7A45F5, 0xFFD9531F);
         }
 
         @Override
         protected void drawContent(Canvas canvas) {
             float x = isRtl() ? 70 : w() - 70;
             for (int i = 1; i <= 6; i++) {
-                stroke(i < 5 ? FaltuPalette.ON_ORANGE : 0xFFD9531F, 26);
+                stroke(i < 5 ? mWave : mFarWave, 26);
                 canvas.drawCircle(x, 76, 70 * i, mPaint);
             }
-            fill(FaltuPalette.ON_ORANGE);
+            fill(mWave);
             canvas.drawCircle(x, 76, 26, mPaint);
-            mPaint.setShader(new LinearGradient(0, 140, 0, 190, 0x00FF7A45, FaltuPalette.ORANGE,
-                    Shader.TileMode.CLAMP));
+            mPaint.setShader(new LinearGradient(0, 140, 0, 190, mBackground & 0x00FFFFFF,
+                    mBackground, Shader.TileMode.CLAMP));
             canvas.drawRect(0, 140, w(), h(), mPaint);
             mPaint.setShader(null);
             label(canvas, 46, 40, w() - 30);
@@ -159,10 +172,14 @@ final class ZindaTiles {
     /** A sound wave that is inked up to the volume. */
     static final class Sound extends FaltuTile {
         private static final int[] BARS = {48, 88, 136, 77, 160, 112, 181, 96, 144, 67, 120, 51};
+        private final int mLoud;
+        private final int mQuiet;
         private float mVolume;
 
-        Sound(Context context) {
-            super(context, FaltuPalette.CREAM, FaltuPalette.INK, FaltuPalette.INK_DIM);
+        Sound(Context context, FaltuPalette palette) {
+            super(context, palette.pick(palette.card, 0xFF241848), palette.text, palette.textDim);
+            mLoud = palette.pick(FaltuPalette.ORANGE_DEEP, FaltuPalette.LILAC);
+            mQuiet = palette.pick(0xFFF3D9BC, 0xFF43327A);
         }
 
         void setVolume(float volume) {
@@ -175,8 +192,7 @@ final class ZindaTiles {
         protected void drawContent(Canvas canvas) {
             for (int i = 0; i < BARS.length; i++) {
                 int bar = isRtl() ? BARS.length - 1 - i : i;
-                fill(bar < Math.round(mVolume * BARS.length)
-                        ? FaltuPalette.PURPLE : 0xFFDDD2BF);
+                fill(bar < Math.round(mVolume * BARS.length) ? mLoud : mQuiet);
                 float x = (w() - 405) / 2 + i * 35;
                 mRect.set(x, 122 - BARS[bar] / 2f, x + 20, 122 + BARS[bar] / 2f);
                 canvas.drawRoundRect(mRect, 10, 10, mPaint);
@@ -198,6 +214,7 @@ final class ZindaTiles {
         private final Listener mListener;
         private final Drawable mIcon;
         private final int mTouchSlop;
+        private final int[] mColors;
         private float mValue = 0.5f;
         private float mDownX;
         private float mDownY;
@@ -206,7 +223,11 @@ final class ZindaTiles {
         private boolean mAdjustable = true;
 
         Display(Context context, FaltuPalette palette, Listener listener) {
-            super(context, palette.card, FaltuPalette.ON_ORANGE, palette.textDim);
+            super(context, palette.card, palette.pick(FaltuPalette.ON_ORANGE, FaltuPalette.WHITE),
+                    palette.textDim);
+            mColors = new int[] {palette.pick(FaltuPalette.ORANGE, 0xFF2B1566),
+                    palette.pick(0xFFFFA04F, FaltuPalette.PURPLE),
+                    palette.pick(0xFFFFD27A, 0xFF9B72FF)};
             mListener = listener;
             mIcon = drawable(R.drawable.ic_settings_display_filled);
             mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
@@ -236,8 +257,7 @@ final class ZindaTiles {
             float end = 470 + (w() - 470 - 30) * mValue;
             mPaint.setStyle(Paint.Style.FILL);
             mPaint.setShader(new LinearGradient(rtl ? w() : 0, 0, rtl ? w() - end : end, 0,
-                    new int[] {FaltuPalette.ORANGE_DEEP, FaltuPalette.ORANGE, 0xFFFFC36B},
-                    new float[] {0, .6f, 1}, Shader.TileMode.CLAMP));
+                    mColors, new float[] {0, .6f, 1}, Shader.TileMode.CLAMP));
             canvas.drawRect(rtl ? w() - end : 0, 0, rtl ? w() : end, h(), mPaint);
             fill(FaltuPalette.WHITE);
             float handle = rtl ? w() - end : end;
@@ -377,16 +397,60 @@ final class ZindaTiles {
 
     /** A ferris wheel. */
     static final class Playground extends FaltuTile {
-        private final Path mPath = new Path();
+        // Where the stars are, and how big.
+        private static final float[] STARS = {190, 170, 4, 250, 230, 3, 150, 290, 3, 40, 320, 4,
+                280, 330, 4, 600, 60, 4, 330, 60, 3, 210, 250, 2, 610, 380, 3, 110, 370, 2};
+        private static final float TURN = .2f;
 
-        Playground(Context context) {
-            super(context, FaltuPalette.CREAM, FaltuPalette.INK, FaltuPalette.INK_DIM);
+        private final Path mPath = new Path();
+        private final FaltuPalette mPalette;
+
+        Playground(Context context, FaltuPalette palette) {
+            super(context, palette.pick(0xFFFFC36B, 0xFF1A1140),
+                    palette.pick(FaltuPalette.ON_ORANGE, FaltuPalette.CREAM),
+                    palette.pick(FaltuPalette.ON_ORANGE_DIM, FaltuPalette.LILAC));
+            mPalette = palette;
+        }
+
+        private void drawSun(Canvas canvas, float x) {
+            fill(0xFFFFD893);
+            canvas.drawCircle(x, 206, 230, mPaint);
+            fill(0xFFFFE9BD);
+            canvas.drawCircle(x, 206, 170, mPaint);
+        }
+
+        private void drawNight(Canvas canvas, float x) {
+            float moon = isRtl() ? w() - 80 : 80;
+            fill(FaltuPalette.CREAM);
+            canvas.drawCircle(moon, 200, 42, mPaint);
+            fill(mBackground);
+            canvas.drawCircle(moon + 18, 188, 38, mPaint);
+            fill(FaltuPalette.LILAC);
+            for (int i = 0; i < STARS.length; i += 3) {
+                canvas.drawCircle(isRtl() ? w() - STARS[i] : STARS[i], STARS[i + 1], STARS[i + 2],
+                        mPaint);
+            }
+            // The light around the cabins.
+            fill(0x10FFC36B);
+            for (int i = 0; i < 8; i++) {
+                double angle = TURN + i * Math.PI / 4;
+                for (int size = 14; size <= 70; size += 14) {
+                    canvas.drawCircle(x + 142 * (float) Math.cos(angle),
+                            234 + 142 * (float) Math.sin(angle), size, mPaint);
+                }
+            }
         }
 
         @Override
         protected void drawContent(Canvas canvas) {
             float x = isRtl() ? 190 : w() - 190;
-            FaltuShapes.wheel(canvas, mPaint, mPath, x, 206, 142, .2f, FaltuPalette.INK);
+            if (mPalette.isNight()) {
+                drawNight(canvas, x);
+            } else {
+                drawSun(canvas, x);
+            }
+            FaltuShapes.wheel(canvas, mPaint, mPath, x, 206, 142, TURN,
+                    mPalette.pick(FaltuPalette.ON_ORANGE, FaltuPalette.LILAC));
             float left = isRtl() ? 330 : 44;
             float right = isRtl() ? w() - 44 : w() - 330;
             text(canvas, mSummary, FaltuFonts.regular(), 32, mColorDim, left, right, h() - 38, -1);
@@ -397,12 +461,14 @@ final class ZindaTiles {
     /** A ring that shows how full the storage is. */
     static final class Storage extends FaltuTile {
         private final int mTrack;
+        private final int mFill;
         private float mUsed;
         private String mFree = "";
 
         Storage(Context context, FaltuPalette palette) {
             super(context, palette.card, palette.text, palette.textDim);
             mTrack = palette.track;
+            mFill = palette.icon;
         }
 
         void setStorage(float used, String free) {
@@ -421,7 +487,7 @@ final class ZindaTiles {
             float radius = w() / 2 - 39;
             stroke(mTrack, 28);
             canvas.drawCircle(w() / 2, h() / 2, radius, mPaint);
-            stroke(FaltuPalette.ORANGE, 28);
+            stroke(mFill, 28);
             mRect.set(w() / 2 - radius, h() / 2 - radius, w() / 2 + radius, h() / 2 + radius);
             canvas.drawArc(mRect, -90, 360 * mUsed, false, mPaint);
             text(canvas, mFree, FaltuFonts.bold(), 50, mColor, 66, w() - 66, h() / 2 + 6, 0);
@@ -432,20 +498,28 @@ final class ZindaTiles {
 
     /** A launcher full of apps. */
     static final class Apps extends FaltuTile {
-        private static final int[] COLORS = {
+        private static final int[] DAY = {
+                FaltuPalette.ON_ORANGE, 0xFFFFE3C4, FaltuPalette.PURPLE, 0xFFFFE3C4,
+                FaltuPalette.PURPLE, 0xFFFFC36B, 0xFFFFC36B, FaltuPalette.ON_ORANGE,
+                0xFFFFE3C4};
+        private static final int[] NIGHT = {
                 FaltuPalette.ORANGE, FaltuPalette.LILAC, FaltuPalette.CREAM, FaltuPalette.CREAM,
                 0xFF8E63FF, FaltuPalette.ORANGE, FaltuPalette.LILAC, 0xFFFFC36B,
                 FaltuPalette.CREAM};
 
-        Apps(Context context) {
-            super(context, FaltuPalette.PURPLE, FaltuPalette.WHITE, FaltuPalette.ON_PURPLE_DIM);
+        private final int[] mColors;
+
+        Apps(Context context, FaltuPalette palette) {
+            super(context, palette.pick(FaltuPalette.ORANGE, FaltuPalette.PURPLE),
+                    palette.pick(FaltuPalette.ON_ORANGE, FaltuPalette.WHITE), palette.textDim);
+            mColors = palette.isNight() ? NIGHT : DAY;
             mRadius = 84;
         }
 
         @Override
         protected void drawContent(Canvas canvas) {
-            for (int i = 0; i < COLORS.length; i++) {
-                fill(COLORS[i]);
+            for (int i = 0; i < mColors.length; i++) {
+                fill(mColors[i]);
                 float x = (w() - 194) / 2 + i % 3 * 72;
                 float y = 44 + i / 3 * 66;
                 float round = i % 4 == 0 ? 25 : 16;
@@ -460,8 +534,9 @@ final class ZindaTiles {
     static final class Alerts extends FaltuTile {
         private final Drawable mIcon;
 
-        Alerts(Context context) {
-            super(context, FaltuPalette.ORANGE, FaltuPalette.ON_ORANGE, FaltuPalette.ON_ORANGE_DIM);
+        Alerts(Context context, FaltuPalette palette) {
+            super(context, palette.pick(FaltuPalette.PURPLE, FaltuPalette.ORANGE),
+                    palette.pick(FaltuPalette.WHITE, FaltuPalette.ON_ORANGE), palette.textDim);
             mIcon = drawable(R.drawable.ic_notifications_filled);
         }
 

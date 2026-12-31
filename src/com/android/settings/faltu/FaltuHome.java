@@ -44,24 +44,19 @@ import android.util.Log;
 import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
-import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceGroup;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -74,7 +69,6 @@ import java.util.Set;
 public final class FaltuHome implements DefaultLifecycleObserver {
     private static final String TAG = "FaltuHome";
     private static final long OPENED_AFTER_MS = 1500;
-    private static final long UPDATE_DELAY_MS = 100;
 
     private static final String NETWORK = "top_level_network";
     private static final String BATTERY = "top_level_battery";
@@ -108,8 +102,6 @@ public final class FaltuHome implements DefaultLifecycleObserver {
             Map.entry("top_level_support", R.drawable.ic_help_filled));
 
     private static final int ROWS_TOP = 1882;
-    private static final int ROW_HEIGHT = 158;
-    private static final int ROW_GAP = 6;
 
     private final PreferenceFragmentCompat mFragment;
     private final Activity mActivity;
@@ -119,8 +111,7 @@ public final class FaltuHome implements DefaultLifecycleObserver {
     private final RecyclerView mList;
     private final int mLook;
     private final Map<String, FaltuTile> mTiles = new HashMap<>();
-    private final List<View> mRows = new ArrayList<>();
-    private List<String> mRowKeys = new ArrayList<>();
+    private final FaltuRows mRows;
     private boolean mResumed;
 
     private final BroadcastReceiver mReceiver = new BroadcastReceiver() {
@@ -133,39 +124,6 @@ public final class FaltuHome implements DefaultLifecycleObserver {
             }
         }
     };
-
-    private final Runnable mUpdate = this::updateIfResumed;
-
-    /** The preferences get their summaries at any time, the list is told about all of them. */
-    private final RecyclerView.AdapterDataObserver mListObserver =
-            new RecyclerView.AdapterDataObserver() {
-                @Override
-                public void onChanged() {
-                    mHandler.removeCallbacks(mUpdate);
-                    mHandler.postDelayed(mUpdate, UPDATE_DELAY_MS);
-                }
-
-                @Override
-                public void onItemRangeChanged(int start, int count) {
-                    onChanged();
-                }
-
-                @Override
-                public void onItemRangeInserted(int start, int count) {
-                    onChanged();
-                }
-
-                @Override
-                public void onItemRangeRemoved(int start, int count) {
-                    onChanged();
-                }
-
-                @Override
-                public void onItemRangeMoved(int from, int to, int count) {
-                    onChanged();
-                }
-            };
-    private RecyclerView.Adapter<?> mObserved;
 
     private final DisplayManager.DisplayListener mDisplayListener =
             new DisplayManager.DisplayListener() {
@@ -226,8 +184,8 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         }
     }
 
-    /** Opens the home page again after another look was chosen. */
-    private static final class LookWatcher implements DefaultLifecycleObserver {
+    /** Opens the page again after another look was chosen. */
+    static final class LookWatcher implements DefaultLifecycleObserver {
         private final Activity mActivity;
         private final int mLook;
 
@@ -242,7 +200,7 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         }
     }
 
-    private static void setVisibility(Activity activity, int id, int visibility) {
+    static void setVisibility(Activity activity, int id, int visibility) {
         View view = activity.findViewById(id);
         if (view != null) view.setVisibility(visibility);
     }
@@ -255,6 +213,8 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         mLook = look;
         mPalette = FaltuPalette.of(activity);
         mGrid = new FaltuGrid(activity);
+        mRows = new FaltuRows(mGrid, mPalette, list, ROWS_TOP, ICONS, TILES,
+                null /* lastSection */, this::updateIfResumed);
         buildTiles();
         updateFromPreferences();
     }
@@ -270,9 +230,7 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         View scroll = mActivity.findViewById(R.id.main_content_scrollable_container);
         if (scroll != null) {
             // Without the app bar, the tiles would scroll below the clock.
-            padBelowStatusBar(scroll);
-            scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
-                    v.post(() -> padBelowStatusBar(v)));
+            FaltuRows.keepBelowStatusBar(scroll);
         }
         // The list hides a part of its padding below the search bar.
         View container = mActivity.findViewById(R.id.homepage_container);
@@ -281,19 +239,8 @@ public final class FaltuHome implements DefaultLifecycleObserver {
             ((ViewGroup.MarginLayoutParams) container.getLayoutParams()).topMargin = 0;
         }
         View root = mActivity.findViewById(android.R.id.content);
-        if (root != null) root.setBackgroundColor(mPalette.page);
+        if (root != null) root.setBackground(new SunlightDrawable(mActivity));
         mActivity.getWindow().getDecorView().setBackgroundColor(mPalette.page);
-    }
-
-    private static void padBelowStatusBar(View view) {
-        WindowInsets insets = view.getRootWindowInsets();
-        if (insets == null) {
-            insets = view.getContext().getSystemService(WindowManager.class)
-                    .getCurrentWindowMetrics().getWindowInsets();
-        }
-        int top = insets.getInsets(
-                WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top;
-        if (view.getPaddingTop() != top) view.setPadding(0, top, 0, 0);
     }
 
     private void buildTiles() {
@@ -307,16 +254,16 @@ public final class FaltuHome implements DefaultLifecycleObserver {
             mGrid.add(search, 932, 36, 108, 108);
         }
 
-        addTile(BATTERY, new ZindaTiles.Battery(mActivity), 40, 208, 488, 620);
-        addTile(NETWORK, new ZindaTiles.Network(mActivity), 552, 208, 488, 298);
-        addTile(SOUND, new ZindaTiles.Sound(mActivity), 552, 530, 488, 298);
+        addTile(BATTERY, new ZindaTiles.Battery(mActivity, mPalette), 40, 208, 488, 620);
+        addTile(NETWORK, new ZindaTiles.Network(mActivity, mPalette), 552, 208, 488, 298);
+        addTile(SOUND, new ZindaTiles.Sound(mActivity, mPalette), 552, 530, 488, 298);
         addTile(DISPLAY, new ZindaTiles.Display(mActivity, mPalette, this::setBrightness),
                 40, 852, 1000, 170);
         addTile(WALLPAPER, new ZindaTiles.Wallpaper(mActivity), 40, 1046, 326, 470);
-        addTile(PLAYGROUND, new ZindaTiles.Playground(mActivity), 390, 1046, 650, 470);
+        addTile(PLAYGROUND, new ZindaTiles.Playground(mActivity, mPalette), 390, 1046, 650, 470);
         addTile(STORAGE, new ZindaTiles.Storage(mActivity, mPalette), 40, 1540, 318, 318);
-        addTile(APPS, new ZindaTiles.Apps(mActivity), 381, 1540, 318, 318);
-        addTile(ALERTS, new ZindaTiles.Alerts(mActivity), 722, 1540, 318, 318);
+        addTile(APPS, new ZindaTiles.Apps(mActivity, mPalette), 381, 1540, 318, 318);
+        addTile(ALERTS, new ZindaTiles.Alerts(mActivity, mPalette), 722, 1540, 318, 318);
     }
 
     private void addTile(String key, FaltuTile tile, int x, int y, int w, int h) {
@@ -359,81 +306,12 @@ public final class FaltuHome implements DefaultLifecycleObserver {
             entry.getValue().setClickable(preference != null && preference.isVisible());
             entry.getValue().setAlpha(usable ? 1f : .45f);
         }
-        updateRows();
+        mRows.update(mFragment.getPreferenceScreen());
     }
 
     private void label(String key, int shortName, CharSequence summary) {
         FaltuTile tile = mTiles.get(key);
         if (tile != null) tile.setLabel(title(mFragment.findPreference(key), shortName), summary);
-    }
-
-    private static void collect(PreferenceGroup group, List<List<Preference>> out) {
-        List<Preference> section = new ArrayList<>();
-        for (int i = 0; i < group.getPreferenceCount(); i++) {
-            Preference preference = group.getPreference(i);
-            if (!preference.isVisible()) continue;
-            if (preference instanceof PreferenceGroup) {
-                collect((PreferenceGroup) preference, out);
-            } else if (!TILES.contains(preference.getKey())
-                    && !TextUtils.isEmpty(preference.getTitle())) {
-                section.add(preference);
-            }
-        }
-        if (!section.isEmpty()) out.add(section);
-    }
-
-    private void updateRows() {
-        if (mFragment.getPreferenceScreen() == null) return;
-        List<List<Preference>> sections = new ArrayList<>();
-        collect(mFragment.getPreferenceScreen(), sections);
-
-        List<String> keys = new ArrayList<>();
-        for (List<Preference> section : sections) {
-            for (Preference preference : section) {
-                keys.add(preference.getKey() + "|" + preference.getTitle() + "|"
-                        + System.identityHashCode(preference.getIcon()));
-            }
-            keys.add("");
-        }
-        if (!keys.equals(mRowKeys)) {
-            mRowKeys = keys;
-            for (View row : mRows) mGrid.removeView(row);
-            mRows.clear();
-            int y = ROWS_TOP;
-            for (List<Preference> section : sections) {
-                for (int i = 0; i < section.size(); i++) {
-                    Preference preference = section.get(i);
-                    ZindaTiles.Row row = createRow(preference, i == 0, i == section.size() - 1);
-                    mRows.add(row);
-                    mGrid.add(row, 40, y, 1000, ROW_HEIGHT);
-                    y += ROW_HEIGHT + ROW_GAP;
-                }
-                y += 24 - ROW_GAP;
-            }
-        }
-        int index = 0;
-        for (List<Preference> section : sections) {
-            for (Preference preference : section) {
-                FaltuTile row = (FaltuTile) mRows.get(index++);
-                row.setLabel(preference.getTitle(), preference.getSummary());
-                row.setAlpha(preference.isEnabled() ? 1f : .45f);
-            }
-        }
-    }
-
-    private ZindaTiles.Row createRow(Preference preference, boolean first, boolean last) {
-        Integer plain = ICONS.get(preference.getKey());
-        Drawable icon = plain != null ? mActivity.getDrawable(plain) : preference.getIcon();
-        if (icon != null) {
-            // The list still uses the original.
-            Drawable.ConstantState state = icon.getConstantState();
-            if (state != null) icon = state.newDrawable(mActivity.getResources()).mutate();
-        }
-        // The other icons bring their own colors.
-        ZindaTiles.Row row = new ZindaTiles.Row(mActivity, mPalette, icon,
-                plain != null ? FaltuPalette.ORANGE : 0, first, last);
-        row.setOnClickListener(v -> preference.performClick());
-        return row;
     }
 
     @Override
@@ -454,8 +332,7 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         updateBrightness();
         updateFromPreferences();
         loadInBackground();
-        mObserved = mList.getAdapter();
-        if (mObserved != null) mObserved.registerAdapterDataObserver(mListObserver);
+        mRows.startListening();
         mHandler.postDelayed(() -> FaltuLook.finishOpening(mActivity), OPENED_AFTER_MS);
     }
 
@@ -465,7 +342,7 @@ public final class FaltuHome implements DefaultLifecycleObserver {
         mResumed = false;
         mHandler.removeCallbacksAndMessages(null);
         FaltuLook.finishOpening(mActivity);
-        if (mObserved != null) mObserved.unregisterAdapterDataObserver(mListObserver);
+        mRows.stopListening();
         mActivity.unregisterReceiver(mReceiver);
         mActivity.getSystemService(DisplayManager.class).unregisterDisplayListener(
                 mDisplayListener);

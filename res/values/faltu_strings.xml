@@ -53,4 +53,6 @@
     <string name="faltu_fingerprint_get">Tap to get one</string>
     <string name="faltu_fingerprint_expired">Probably expired, get a new one</string>
     <string name="faltu_fingerprint_days_left">{count, plural, =1 {About 1 day left} other {About # days left}}</string>
+    <string name="faltu_about_tap">tap 7 times</string>
+    <string name="faltu_copied">%1$s copied</string>
 </resources>

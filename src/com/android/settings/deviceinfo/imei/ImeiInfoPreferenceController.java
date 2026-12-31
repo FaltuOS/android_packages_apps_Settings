@@ -224,7 +224,9 @@ public class ImeiInfoPreferenceController extends BasePreferenceController {
             return;
         }
         preference.setTitle(getTitle(simSlot));
-        preference.setSummary(getSummary(simSlot));
+        // Shown after a tap, so that it doesn't end up on a screenshot by accident.
+        preference.setSummary(TextUtils.isEmpty(getSummary(simSlot)) ? ""
+                : mContext.getString(R.string.device_info_protected_single_press));
     }
 
     private CharSequence getTitleForGsmPhone(int simSlot) {
