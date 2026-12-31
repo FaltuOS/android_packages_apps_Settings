@@ -337,7 +337,7 @@ public class PifSettings extends DashboardFragment {
             }
             if (profile.isCanary) {
                 String released = FingerprintInfo.formatDate(profile.releaseDate);
-                label = label + "\n" + getString(R.string.faltu_fingerprint_beta)
+                label = label + "\n" + getString(os.faltu.R.string.faltu_fingerprint_beta)
                         + (released.isEmpty() ? "" : " \u00b7 " + released);
             }
             labels[i] = label;

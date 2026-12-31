@@ -48,6 +48,7 @@ android_library {
     srcs: [
         "src/**/*.java",
         "src/**/*.kt",
+        ":faltu-playground-srcs",
     ],
     exclude_srcs: [
     ],
@@ -100,6 +101,7 @@ android_library {
         "WindowManager-Shell-shared-desktopMode",
 
         // Settings dependencies
+        "faltu-playground-res",
         "FingerprintManagerInteractor",
         "MediaDrmSettingsFlagsLib",
         "Settings-change-ids",
