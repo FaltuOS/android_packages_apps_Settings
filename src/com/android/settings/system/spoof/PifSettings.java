@@ -34,6 +34,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import com.android.internal.util.custom.PixelDeviceRepository;
 import com.android.settings.R;
 import com.android.settings.dashboard.DashboardFragment;
+import com.android.settings.faltu.FingerprintInfo;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.search.SearchIndexable;
 
@@ -333,6 +334,11 @@ public class PifSettings extends DashboardFragment {
             if (recommended.equals(profile.codename)) {
                 label = label + " — " + getString(R.string.pif_recommended);
                 checked = i;
+            }
+            if (profile.isCanary) {
+                String released = FingerprintInfo.formatDate(profile.releaseDate);
+                label = label + "\n" + getString(R.string.faltu_fingerprint_beta)
+                        + (released.isEmpty() ? "" : " \u00b7 " + released);
             }
             labels[i] = label;
         }

@@ -252,6 +252,21 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity-alias>
 
+        <activity android:name=".faltu.PlaygroundActivity"
+                  android:label="@string/faltu_playground_title"
+                  android:theme="@style/Theme.Settings.NoActionBar"
+                  android:exported="false" />
+
+        <activity android:name=".faltu.LookActivity"
+                  android:label="@string/faltu_look_title"
+                  android:theme="@style/Theme.Settings.NoActionBar"
+                  android:exported="false" />
+
+        <activity android:name=".faltu.WallpapersActivity"
+                  android:label="@string/faltu_wallpapers_title"
+                  android:theme="@style/Theme.Settings.NoActionBar"
+                  android:exported="false" />
+
         <receiver android:name=".SettingsInitialize"
             android:exported="true">
             <intent-filter>

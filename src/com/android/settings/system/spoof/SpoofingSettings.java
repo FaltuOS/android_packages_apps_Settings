@@ -28,6 +28,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
 import com.android.settings.dashboard.DashboardFragment;
+import com.android.settings.faltu.FingerprintPreference;
 import com.android.settings.search.BaseSearchIndexProvider;
 import com.android.settingslib.PrimarySwitchPreference;
 import com.android.settingslib.search.SearchIndexable;
@@ -85,6 +86,8 @@ public class SpoofingSettings extends DashboardFragment {
     }
 
     private void updateStatus(ContentResolver cr) {
+        FingerprintPreference fingerprint = findPreference("faltu_fingerprint");
+        if (fingerprint != null) fingerprint.refresh();
         PrimarySwitchPreference pif = findPreference("spoof_pif_enabled");
         if (pif != null) {
             JSONObject config = SpoofStore.readPif(cr);

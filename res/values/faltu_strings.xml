@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 FALTU OS
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources>
+    <!-- The names of the features stay the same in every language. -->
+    <string name="menu_key_playground" translatable="false">top_level_playground</string>
+    <string name="faltu_playground_title">Playground</string>
+    <string name="faltu_playground_summary">Everything that only FALTU OS has</string>
+    <string name="faltu_playground_tile_summary">FALTU specials</string>
+    <string name="faltu_more_soon">New FALTU features will show up here</string>
+    <string name="faltu_back">Back</string>
+    <string name="faltu_search">Search settings</string>
+    <string name="faltu_tile_battery">Battery</string>
+    <string name="faltu_tile_internet">Internet</string>
+    <string name="faltu_tile_sound">Sound</string>
+    <string name="faltu_tile_display">Display</string>
+    <string name="faltu_tile_wallpaper">Wallpaper</string>
+    <string name="faltu_tile_storage">Storage free</string>
+    <string name="faltu_tile_apps">Apps</string>
+    <string name="faltu_tile_alerts">Alerts</string>
+    <string name="faltu_offline">Offline</string>
+    <string name="faltu_wifi">Wi\u2011Fi</string>
+    <string name="faltu_look_title">Settings look</string>
+    <string name="faltu_look_zinda">Zinda</string>
+    <string name="faltu_look_classic">Classic</string>
+    <string name="faltu_wallpapers_title">Wallpapers</string>
+    <string name="faltu_wallpapers_summary">Orange and purple Dhoop</string>
+    <string name="faltu_wallpaper_orange">Orange</string>
+    <string name="faltu_wallpaper_purple">Purple</string>
+    <string name="faltu_wallpaper_set">Set wallpaper</string>
+    <string name="faltu_wallpaper_both">Home and lock screen</string>
+    <string name="faltu_wallpaper_home">Home screen</string>
+    <string name="faltu_wallpaper_lock">Lock screen</string>
+    <string name="faltu_wallpaper_done">Wallpaper set</string>
+    <string name="faltu_wallpaper_failed">Couldn\u2019t set the wallpaper</string>
+    <string name="faltu_app_lock_summary">Lock any app</string>
+    <string name="faltu_fingerprint_title">Fingerprint in use</string>
+    <string name="faltu_fingerprint_beta">Beta</string>
+    <string name="faltu_fingerprint_released">Released %1$s</string>
+    <string name="faltu_fingerprint_get">Tap to get one</string>
+    <string name="faltu_fingerprint_expired">Probably expired, get a new one</string>
+    <string name="faltu_fingerprint_days_left">{count, plural, =1 {About 1 day left} other {About # days left}}</string>
+</resources>

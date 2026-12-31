@@ -19,6 +19,12 @@
     android:key="spoofing_settings_screen"
     android:title="@string/spoofing_title">
 
+    <com.android.settings.faltu.FingerprintPreference
+        android:key="faltu_fingerprint"
+        android:title="@string/faltu_fingerprint_title"
+        android:fragment="com.android.settings.system.spoof.PifSettings"
+        android:persistent="false" />
+
     <PreferenceCategory
         android:key="spoofing_integrity_category"
         android:title="@string/spoofing_integrity_category">

@@ -120,6 +120,18 @@
             android:summary="@string/wallpaper_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_wallpaper"
             settings:controller="com.android.settings.display.TopLevelWallpaperPreferenceController"/>
+
+        <com.android.settings.widget.HomepagePreference
+            android:icon="@drawable/ic_faltu_playground"
+            android:key="top_level_playground"
+            android:order="0"
+            android:title="@string/faltu_playground_title"
+            android:summary="@string/faltu_playground_summary"
+            settings:highlightableMenuKey="@string/menu_key_playground">
+            <intent
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.faltu.PlaygroundActivity"/>
+        </com.android.settings.widget.HomepagePreference>
     </PreferenceCategory>
 
     <PreferenceCategory
