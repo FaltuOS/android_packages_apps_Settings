@@ -138,7 +138,10 @@ android_library {
         "true": ["faltu-island-res"],
         default: [],
     }) + select(soong_config_variable("faltu", "private_depth"), {
-        "true": ["faltu-depth-res"],
+        "true": [
+            "faltu-depth-model-res",
+            "faltu-depth-res",
+        ],
         default: [],
     }),
 
@@ -225,6 +228,10 @@ android_app {
         "settings-platform-compat-config",
     ],
     static_libs: ["Settings-core"],
+    jni_libs: select(soong_config_variable("faltu", "private_depth"), {
+        "true": ["libfaltu_depth_jni"],
+        default: [],
+    }),
     uses_libs: ["org.apache.http.legacy"],
     use_resource_processor: true,
     resource_dirs: [],
