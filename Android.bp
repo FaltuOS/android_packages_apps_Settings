@@ -134,7 +134,10 @@ android_library {
         "dynamiccolors",
         "com.android.text.flags-aconfig-java",
         "custom-preference",
-    ],
+    ] + select(soong_config_variable("faltu", "private_island"), {
+        "true": ["faltu-island-res"],
+        default: [],
+    }),
 
     plugins: [
         "SettingsLibMetadata-processor",

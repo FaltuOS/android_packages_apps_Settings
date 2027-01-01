@@ -257,6 +257,11 @@
                   android:theme="@style/Theme.Settings.NoActionBar"
                   android:exported="false" />
 
+        <!-- Only there if the source of Faltu Island is. -->
+        <activity android:name=".faltu.IslandActivity"
+                  android:theme="@style/Theme.Settings.NoActionBar"
+                  android:exported="false" />
+
         <activity android:name=".faltu.LookActivity"
                   android:label="@string/faltu_look_title"
                   android:theme="@style/Theme.Settings.NoActionBar"
