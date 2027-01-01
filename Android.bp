@@ -137,6 +137,9 @@ android_library {
     ] + select(soong_config_variable("faltu", "private_island"), {
         "true": ["faltu-island-res"],
         default: [],
+    }) + select(soong_config_variable("faltu", "private_depth"), {
+        "true": ["faltu-depth-res"],
+        default: [],
     }),
 
     plugins: [

@@ -262,6 +262,11 @@
                   android:theme="@style/Theme.Settings.NoActionBar"
                   android:exported="false" />
 
+        <!-- Only there if the source of Faltu Depth is. -->
+        <activity android:name=".faltu.DepthActivity"
+                  android:theme="@style/Theme.Settings.NoActionBar"
+                  android:exported="false" />
+
         <activity android:name=".faltu.LookActivity"
                   android:label="@string/faltu_look_title"
                   android:theme="@style/Theme.Settings.NoActionBar"
