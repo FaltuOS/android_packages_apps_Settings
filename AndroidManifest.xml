@@ -268,6 +268,7 @@
                   android:exported="false" />
         <!-- Only there if the source of Faltu Bar is. -->
         <activity android:name=".faltu.BarActivity"
+                  android:label="Faltu Bar"
                   android:theme="@style/Theme.Settings.NoActionBar"
                   android:exported="false" />
 
